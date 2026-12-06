@@ -17,35 +17,41 @@ class FunctionDef(BaseModel):
 
 def load_json(path: str) -> list[dict[str, Any]]:
     """Read a JSON file that must contain a list of objects."""
-    adapter = TypeAdapter(list[dict[str, Any]])
+    adapter: TypeAdapter = TypeAdapter(list[dict[str, Any]])
     try:
         with open(path, encoding="utf-8") as f:
             return adapter.validate_json(f.read())
     except OSError as e:
-        raise ValueError(f"Error opening ''{path}'': {e}") from e
-
-
-def validate(data: list[dict[str, Any]], model: type[BaseModel]) -> None:
-    """Ensures that the given data is valid according to the subject"""
-    try:
-        if not data:
-            raise TypeError("Error 'data' is empty")
-        for item in data:
-            model.model_validate(item)
+        raise ValueError(f"Error opening '{path}': {e}") from e
     except ValidationError as err:
-        for e in err.errors():
-            raise ValueError(
-                f"Error '{e['type']}': {e['msg']}\n"
-                f"Input: {e['input']}\n"
-                f"Type: {e['loc'][0]}"
-            )
+        e = err.errors()[0]
+        raise ValueError(f"Error validating '{path}': {e['msg']}") from err
+
+
+def validate(data: list[dict[str, Any]], model: type[BaseModel], path: str) -> None:
+    """Ensures that the given data is valid according to the subject"""
+    if not data:
+        raise ValueError(f"Error 'Malformed input': empty data in '{path}'")
+    error_msg: list[str] = []
+    for item in data:
+        try:
+            model.model_validate(item)
+        except ValidationError as err:
+            for e in err.errors():
+                loc = " ".join(str(part) for part in e["loc"])
+                error_msg.append(f"{loc}: {e['msg']}")
+    if error_msg:
+        err_msg: str = "\n".join(error_msg)
+        raise ValueError(f"Error 'Malformed input' in {path} -\n{err_msg}")
+
 
 def check_files(f_call_path: str, f_def_path: str) -> None:
     """Entry point for checking if the given files are valid"""
     func_call_json = load_json(f_call_path)
     func_def_json = load_json(f_def_path)
-    validate(func_call_json, Prompt)
-    validate(func_def_json, FunctionDef)
+    validate(func_call_json, Prompt, f_call_path)
+    validate(func_def_json, FunctionDef, f_def_path)
+
 
 # delete this later
 def testing_parser() -> int:
