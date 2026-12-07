@@ -29,12 +29,12 @@ debug: check-uv
 	$(PYTHON) -m pdb -m $(MODULE) $(ARGS)
 
 lint: check-uv
-	uv run flake8 .
-	uv run mypy . $(MYPY_FLAGS)
+	uv run flake8 $(MODULE)
+	uv run mypy $(MODULE) $(MYPY_FLAGS)
 
 lint-strict: check-uv
-	uv run flake8 .
-	uv run mypy . --strict
+	uv run flake8 $(MODULE)
+	uv run mypy $(MODULE) --strict
 
 clean:
 	find . -path ./.venv -prune -o -type d -name "__pycache__" -exec rm -rf {} +
