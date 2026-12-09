@@ -13,11 +13,11 @@ MYPY_FLAGS	:= --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 all: install
 
 check-uv:
-	@command -v uv > /dev/null 2> /dev/null || { \
+	@if ! command -v uv > /dev/null 2> /dev/null; then \
 		echo "Error: uv is not installed."; \
 		echo "Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh"; \
 		exit 1; \
-	}
+	fi
 
 install: check-uv
 	uv sync
@@ -38,7 +38,6 @@ lint-strict: check-uv
 
 clean:
 	find . -path ./.venv -prune -o -type d -name "__pycache__" -exec rm -rf {} +
-	find . -path ./.venv -prune -o -type f -name "*.py[co]" -exec rm -f {} +
 	rm -rf .mypy_cache .pytest_cache
 
 fclean: clean

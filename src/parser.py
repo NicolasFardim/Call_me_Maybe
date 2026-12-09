@@ -76,12 +76,12 @@ def _validate(
 
 def check_files(
         f_call_path: str, f_def_path: str
-) -> tuple[list[Prompt], list[Functiondef]]:
+) -> tuple[list[Prompt], list[FunctionDef]]:
     """Entry point for checking if the given files are valid"""
     func_call_json = _load_json(f_call_path)
     func_def_json = _load_json(f_def_path)
     return (_validate(func_call_json, Prompt, f_call_path),
-            _validate(func_def_json, Functiondef, f_def_path))
+            _validate(func_def_json, FunctionDef, f_def_path))
 
 # # delete this later
 # def testing_parser() -> int:
