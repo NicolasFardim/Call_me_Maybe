@@ -13,5 +13,5 @@ wheels/
 .idea
 
 # My Tests
-test_*.py
+test/
 test_input/

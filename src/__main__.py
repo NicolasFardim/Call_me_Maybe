@@ -1,14 +1,14 @@
 from sys import exit, stderr
 from argparse import ArgumentParser, Namespace, ArgumentDefaultsHelpFormatter
 
+from .generator import generate
 from .parser import check_files
-
 
 def _parse_args() -> Namespace:
     """Grab the arguments passed from the command line"""
     parser: ArgumentParser = ArgumentParser(
-        description="receive and parse arguments from the command line "
-                    "(must be entire paths!)",
+        description="Translate natural-language prompts into function calls "
+            "using an LLM with constrained decoding.",
         formatter_class=ArgumentDefaultsHelpFormatter
     )
     parser.add_argument(
@@ -16,22 +16,21 @@ def _parse_args() -> Namespace:
         "-i",
         default="data/input/function_calling_tests.json",
         metavar="<input_file.json>",
-        help="File for the prompts (usually at data/input/)"
+        help="JSON file for the prompts"
     )
     parser.add_argument(
         "--functions_definition",
         "-d",
         default="data/input/functions_definition.json",
         metavar="<functions_definition.json>",
-        help="File for the function definitions (usually at data/input/)"
+        help="JSON file for the function definitions"
     )
     parser.add_argument(
         "--output",
         "-o",
         default="data/output/function_calling_results.json",
         metavar="<output_file.json>",
-        help="File for the output "
-             "(default: data/output/output.json)"
+        help="where to write JSON results"
     )
     return parser.parse_args()
 
@@ -41,6 +40,7 @@ def main() -> int:
     try:
         args = _parse_args()
         prompt, func_def = check_files(args.input, args.functions_definition)
+        generate(prompt, func_def)
     except ValueError as e:
         print(e, file=stderr)
         return 1

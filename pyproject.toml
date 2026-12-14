@@ -23,3 +23,9 @@ exclude = ["^llm_sdk/", "^\\.venv/"]
 [[tool.mypy.overrides]]
 module = "llm_sdk"
 ignore_missing_imports = true
+
+[dependency-groups]
+dev = [
+    "flake8>=7.4.1",
+    "mypy>=2.4.1",
+]
